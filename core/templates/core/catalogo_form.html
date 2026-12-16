@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{% if item %}Editar{% else %}Adicionar{% endif %} {{ grupo.singular }}{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <h1>{% if item %}Editar{% else %}Adicionar{% endif %} {{ grupo.singular }}</h1>
+      <form method="post" class="form">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit" class="btn btn--primario btn--bloco">Salvar</button>
+      </form>
+      <p class="form__alternativa"><a href="{% url 'core:catalogo_lista' secao %}">Voltar à lista</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

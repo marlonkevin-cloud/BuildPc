@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.nome }}{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <h1>{{ item.nome }}</h1>
+      {% if secao == 'pecas' %}
+        <dl class="catalogo__dados">
+          <dt>Categoria</dt><dd>{{ item.categoria }}</dd>
+          <dt>Marca</dt><dd>{{ item.marca }}</dd>
+          <dt>Preço</dt><dd>R$ {{ item.preco|floatformat:'2g' }}</dd>
+          <dt>Descrição</dt><dd>{{ item.descricao|default:'Sem descrição.' }}</dd>
+          <dt>Situação</dt><dd>{% if item.ativo %}Ativa{% else %}Inativa{% endif %}</dd>
+        </dl>
+      {% endif %}
+      <p class="form__alternativa"><a href="{% url 'core:catalogo_lista' secao %}">Voltar à lista</a></p>
+      <div class="catalogo__acoes form__alternativa">
+        <a href="{% url 'core:catalogo_editar' secao item.pk %}" class="btn btn--secundario">Editar</a>
+        <a href="{% url 'core:catalogo_excluir' secao item.pk %}" class="btn btn--perigo">Excluir</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Gerenciar catálogo{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container">
+    <div class="catalogo__cabecalho">
+      <h1>Gerenciar catálogo</h1>
+      <a href="{% url 'core:catalogo_criar' secao %}" class="btn btn--primario">Adicionar {{ grupo.singular }}</a>
+    </div>
+    <nav class="catalogo__abas" aria-label="Seções do catálogo">
+      {% for chave, alternativa in secoes.items %}
+        <a href="{% url 'core:catalogo_lista' chave %}" class="btn btn--secundario"{% if chave == secao %} aria-current="page"{% endif %}>{{ alternativa.titulo }}</a>
+      {% endfor %}
+    </nav>
+    {% if secao == 'pecas' %}{% include 'fragments/filtro_pecas.html' %}{% endif %}
+    <div class="catalogo__lista">
+      {% for item in itens %}
+        <article class="catalogo__item">
+          <div>
+            <h2>{{ item.nome }}</h2>
+            {% if secao == 'pecas' %}
+              <p>{{ item.categoria }} · {{ item.marca }} · R$ {{ item.preco|floatformat:'2g' }} · {% if item.ativo %}Ativa{% else %}Inativa{% endif %}</p>
+            {% endif %}
+          </div>
+          <div class="catalogo__acoes">
+            <a href="{% url 'core:catalogo_detalhe' secao item.pk %}" class="btn btn--secundario">Detalhes</a>
+            <a href="{% url 'core:catalogo_editar' secao item.pk %}" class="btn btn--secundario">Editar</a>
+          </div>
+        </article>
+      {% empty %}
+        <p class="muted">Nenhum item cadastrado nesta seção.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

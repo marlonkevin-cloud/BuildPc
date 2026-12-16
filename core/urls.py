@@ -12,4 +12,10 @@ urlpatterns = [
     path('perfil/', views.perfil, name='perfil'),
     path('perfil/editar/', views.editar_perfil, name='editar_perfil'),
     path('perfil/senha/', views.alterar_senha, name='alterar_senha'),
+    path('gerenciar/', views.listar_catalogo, name='gerenciar'),
+    path('gerenciar/<str:secao>/', views.listar_catalogo, name='catalogo_lista'),
+    path('gerenciar/<str:secao>/novo/', views.formulario_catalogo, name='catalogo_criar'),
+    path('gerenciar/<str:secao>/<int:pk>/', views.detalhe_catalogo, name='catalogo_detalhe'),
+    path('gerenciar/<str:secao>/<int:pk>/editar/', views.formulario_catalogo, name='catalogo_editar'),
+    path('gerenciar/<str:secao>/<int:pk>/excluir/', views.excluir_catalogo, name='catalogo_excluir'),
 ]
