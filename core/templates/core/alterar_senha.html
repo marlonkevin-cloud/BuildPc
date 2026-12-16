@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Alterar senha{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <h1>Alterar senha</h1>
+      <form method="post" action="{% url 'core:alterar_senha' %}" class="form">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit" class="btn btn--primario btn--bloco">Salvar nova senha</button>
+      </form>
+      <p class="form__alternativa"><a href="{% url 'core:perfil' %}">Voltar ao perfil</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

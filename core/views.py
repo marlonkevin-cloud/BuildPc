@@ -1,12 +1,14 @@
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 
-from .forms import CadastroUsuarioForm, LoginEmailForm
+from .forms import CadastroUsuarioForm, LoginEmailForm, PerfilForm
 from .models import Categoria, Peca, Perfil
 
 
@@ -113,3 +115,37 @@ def perfil(request):
         Prefetch('pecas', queryset=pecas)
     )
     return render(request, 'core/perfil.html', {'setups': setups})
+
+
+@login_required
+def editar_perfil(request):
+    usuario = request.user
+    form = PerfilForm(
+        request.POST if request.method == 'POST' else None,
+        instance=getattr(usuario, 'perfil', None),
+        initial={'nome_completo': usuario.get_full_name()}
+    )
+    if form.is_valid():
+        with transaction.atomic():
+            usuario.first_name = form.cleaned_data['nome_completo']
+            usuario.last_name = ''
+            usuario.save(update_fields=['first_name', 'last_name'])
+            Perfil.objects.update_or_create(
+                usuario=usuario, defaults={'telefone': form.cleaned_data['telefone']}
+            )
+        messages.success(request, 'Dados do perfil atualizados.')
+        return redirect('core:perfil')
+
+    return render(request, 'core/editar_perfil.html', {'form': form})
+
+
+@login_required
+def alterar_senha(request):
+    form = PasswordChangeForm(request.user, data=request.POST if request.method == 'POST' else None)
+    if form.is_valid():
+        usuario = form.save()
+        update_session_auth_hash(request, usuario)
+        messages.success(request, 'Senha alterada com sucesso.')
+        return redirect('core:perfil')
+
+    return render(request, 'core/alterar_senha.html', {'form': form})

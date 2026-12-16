@@ -11,6 +11,8 @@
         <dt>Telefone</dt><dd>{{ user.perfil.telefone|default:"-" }}</dd>
         <dt>Membro desde</dt><dd>{{ user.date_joined|date:"d/m/Y" }}</dd>
       </dl>
+      <a href="{% url 'core:editar_perfil' %}" class="btn btn--secundario btn--bloco">Editar perfil</a>
+      <a href="{% url 'core:alterar_senha' %}" class="btn btn--secundario btn--bloco">Alterar senha</a>
       <a href="{% url 'core:montagem' %}" class="btn btn--primario btn--bloco">Novo setup</a>
     </aside>
 
