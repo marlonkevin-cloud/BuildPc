@@ -6,6 +6,8 @@ app_name = 'core'
 urlpatterns = [
     path('', views.home, name='index'),
     path('montagem/', views.montagem, name='montagem'),
-    path('login/', views.login_view, name='login'),
+    path('cadastro/', views.cadastro, name='cadastro'),
+    path('login/', views.LoginComEmailView.as_view(), name='login'),
+    path('logout/', views.SairView.as_view(), name='logout'),
     path('perfil/', views.perfil, name='perfil'),
 ]

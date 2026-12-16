@@ -1,8 +1,13 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.contrib.auth.views import LoginView, LogoutView
+from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 
-from .models import Categoria, Peca
+from .forms import CadastroUsuarioForm, LoginEmailForm
+from .models import Categoria, Peca, Perfil
 
 
 def home(request):
@@ -31,7 +36,7 @@ def filtrar_pecas(request, pecas):
 
 def montagem(request):
     if request.method == 'POST':
-        messages.info(request, 'Veja uma prévia do perfil. O salvamento de setups está em desenvolvimento.')
+        messages.info(request, 'O salvamento de setups está em desenvolvimento.')
         return redirect('core:perfil')
 
     pecas_ativas = Peca.objects.filter(ativo=True).select_related('marca').order_by('nome')
@@ -54,20 +59,57 @@ def montagem(request):
     })
 
 
-def login_view(request):
-    if request.method == 'POST':
-        messages.info(request, 'Veja uma prévia do perfil. O cadastro e o login estão em desenvolvimento.')
+def cadastro(request):
+    if request.user.is_authenticated:
         return redirect('core:perfil')
 
-    return render(request, 'core/login.html')
+    form = CadastroUsuarioForm(request.POST if request.method == 'POST' else None)
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                usuario = form.save()
+                Perfil.objects.create(usuario=usuario, telefone=form.cleaned_data['telefone'])
+        except IntegrityError:
+            if not User.objects.filter(email__iexact=form.cleaned_data['email']).exists():
+                raise
+            form.add_error('email', 'Já existe uma conta com este e-mail.')
+        else:
+            messages.success(request, 'Conta criada com sucesso. Entre com seu e-mail e senha.')
+            return redirect('core:login')
+
+    return render(request, 'core/cadastro.html', {'form': form})
 
 
+class LoginComEmailView(LoginView):
+    template_name = 'core/login.html'
+    authentication_form = LoginEmailForm
+    redirect_authenticated_user = True
+
+    def get_success_url(self):
+        destino = super().get_success_url()
+        if destino == self.request.path:
+            return self.get_default_redirect_url()
+        return destino
+
+    def form_valid(self, form):
+        resposta = super().form_valid(form)
+        messages.success(self.request, 'Você entrou na sua conta.')
+        return resposta
+
+
+class SairView(LogoutView):
+    redirect_field_name = None
+
+    def post(self, request, *args, **kwargs):
+        resposta = super().post(request, *args, **kwargs)
+        messages.success(request, 'Você saiu da sua conta.')
+        return resposta
+
+
+@login_required
 def perfil(request):
-    setups = []
-    if request.user.is_authenticated:
-        pecas = Peca.objects.select_related('categoria', 'marca')
-        setups = request.user.setups.order_by('-data_criacao').prefetch_related(
-            Prefetch('pecas', queryset=pecas)
-        )
-
+    pecas = Peca.objects.select_related('categoria', 'marca')
+    setups = request.user.setups.order_by('-data_criacao').prefetch_related(
+        Prefetch('pecas', queryset=pecas)
+    )
     return render(request, 'core/perfil.html', {'setups': setups})

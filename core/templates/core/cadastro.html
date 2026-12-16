@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Criar conta{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <h1>Criar conta</h1>
+      <form method="post" action="{% url 'core:cadastro' %}" class="form">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit" class="btn btn--primario btn--bloco">Criar conta</button>
+      </form>
+      <p class="form__alternativa">Já tem conta? <a href="{% url 'core:login' %}">Entrar</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
