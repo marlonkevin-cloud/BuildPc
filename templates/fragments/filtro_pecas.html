@@ -1,0 +1,19 @@
+<form method="get" class="filtro-pecas">
+  <div>
+    <label for="busca-pecas">Nome da peça</label>
+    <input type="search" id="busca-pecas" name="busca" value="{{ busca }}">
+  </div>
+  <div>
+    <label for="categoria-pecas">Categoria</label>
+    <select id="categoria-pecas" name="categoria">
+      <option value="">Todas as categorias</option>
+      {% for categoria in categorias_filtro %}
+        <option value="{{ categoria.pk }}"{% if categoria.pk == categoria_selecionada %} selected{% endif %}>{{ categoria.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn--primario">Filtrar</button>
+  {% if busca or categoria_selecionada %}
+    <a href="{{ request.path }}" class="btn btn--secundario">Limpar filtros</a>
+  {% endif %}
+</form>
