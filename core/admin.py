@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Categoria, Peca, Perfil, Setup
+from .models import Categoria, Marca, Peca, Perfil, Setup
 
 
 @admin.register(Categoria)
@@ -8,11 +8,14 @@ class CategoriaAdmin(admin.ModelAdmin):
     search_fields = ('nome',)
 
 
+admin.site.register(Marca)
+
+
 @admin.register(Peca)
 class PecaAdmin(admin.ModelAdmin):
     list_display = ('id', 'nome', 'marca', 'preco', 'categoria')
     list_filter = ('categoria', 'marca')
-    search_fields = ('nome', 'marca')
+    search_fields = ('nome', 'marca__nome')
 
 
 @admin.register(Perfil)
