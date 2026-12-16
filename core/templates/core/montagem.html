@@ -8,38 +8,70 @@
     <p class="muted centro">Escolha uma categoria ou busque pelo nome da peça.</p>
     {% include 'fragments/filtro_pecas.html' %}
 
-    <form method="post" action="{% url 'core:montagem' %}" class="montagem">
-      {% csrf_token %}
-      <div class="abas">
-        {% for categoria in categorias %}
-          <div class="aba">
-            <input type="radio" name="aba" id="aba-{{ categoria.id }}" value="{{ categoria.id }}" class="aba-radio"{% if categoria.id == categoria_aberta %} checked{% endif %}>
-            <label class="aba__titulo" for="aba-{{ categoria.id }}">{{ categoria.nome }}</label>
-            <div class="painel">
-              {% for peca in categoria.pecas_ativas %}
-                <label class="peca">
-                  <input type="radio" name="peca-{{ categoria.id }}" value="{{ peca.id }}">
-                  <div>
-                    <h3>{{ peca.nome }}</h3>
-                    <p class="marca">{{ peca.marca }}</p>
-                    {% if peca.descricao %}<p class="muted">{{ peca.descricao }}</p>{% endif %}
-                  </div>
-                  {% language 'pt-br' %}<span class="preco">R$ {{ peca.preco|floatformat:"2g" }}</span>{% endlanguage %}
-                </label>
-              {% empty %}
-                <p class="muted centro">Nenhuma peça disponível nesta categoria.</p>
-              {% endfor %}
-            </div>
+    <div class="abas">
+      {% for categoria in categorias %}
+        <div class="aba">
+          <input type="radio" name="aba" id="aba-{{ categoria.id }}" value="{{ categoria.id }}" class="aba-radio"{% if categoria.id == categoria_aberta %} checked{% endif %}>
+          <label class="aba__titulo" for="aba-{{ categoria.id }}">{{ categoria.nome }}</label>
+          <div class="painel">
+            {% for peca in categoria.pecas_ativas %}
+              <article class="peca{% if categoria.peca_selecionada == peca %} peca--selecionada{% endif %}">
+                <div class="peca__dados">
+                  <h3>{{ peca.nome }}</h3>
+                  <p class="marca">{{ peca.marca }}</p>
+                  {% if peca.descricao %}<p class="muted">{{ peca.descricao }}</p>{% endif %}
+                </div>
+                {% language 'pt-br' %}<span class="preco">R$ {{ peca.preco|floatformat:"2g" }}</span>{% endlanguage %}
+                {% if categoria.peca_selecionada == peca %}
+                  <span class="peca__situacao">Selecionada</span>
+                {% else %}
+                  <form method="post" action="{% url 'core:selecionar_peca' peca.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="busca" value="{{ busca }}">
+                    <input type="hidden" name="categoria" value="{{ categoria_selecionada|default_if_none:'' }}">
+                    <button type="submit" class="btn btn--secundario" aria-label="{% if categoria.peca_selecionada %}Substituir por{% else %}Adicionar{% endif %} {{ peca.nome }}">
+                      {% if categoria.peca_selecionada %}Substituir{% else %}Adicionar{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </article>
+            {% empty %}
+              <p class="muted centro">Nenhuma peça disponível nesta categoria.</p>
+            {% endfor %}
           </div>
-        {% empty %}
-          <p class="muted centro">Nenhuma categoria cadastrada.</p>
-        {% endfor %}
-      </div>
+        </div>
+      {% empty %}
+        <p class="muted centro">Nenhuma categoria cadastrada.</p>
+      {% endfor %}
+    </div>
 
-      <div class="montagem__rodape">
-        <input type="text" name="nome_setup" placeholder="Dê um nome ao seu setup" required>
-        <button type="submit" class="btn btn--primario">Salvar setup</button>
+    <section class="montagem__resumo" id="resumo" aria-labelledby="titulo-resumo">
+      <div class="montagem__total">
+        <h2 id="titulo-resumo">Resumo do setup</h2>
+        {% language 'pt-br' %}<p>Total estimado: <strong class="preco">R$ {{ total|floatformat:"2g" }}</strong></p>{% endlanguage %}
       </div>
+      <ul class="montagem__selecionadas">
+        {% for peca in pecas_selecionadas %}
+          <li>
+            <div><span class="muted">{{ peca.categoria }}</span><br>{{ peca.nome }}</div>
+            {% language 'pt-br' %}<span class="preco">R$ {{ peca.preco|floatformat:"2g" }}</span>{% endlanguage %}
+            <form method="post" action="{% url 'core:remover_peca' peca.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="busca" value="{{ busca }}">
+              <input type="hidden" name="categoria" value="{{ categoria_selecionada|default_if_none:'' }}">
+              <button type="submit" class="btn btn--secundario" aria-label="Remover {{ peca.nome }}">Remover</button>
+            </form>
+          </li>
+        {% empty %}
+          <li class="muted">Nenhuma peça selecionada.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <form method="post" action="{% url 'core:montagem' %}" class="montagem__rodape">
+      {% csrf_token %}
+      <input type="text" name="nome_setup" placeholder="Dê um nome ao seu setup" required>
+      <button type="submit" class="btn btn--primario">Salvar setup</button>
     </form>
   </div>
 </section>
