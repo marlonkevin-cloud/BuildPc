@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Excluir setup{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <h1>Excluir {{ setup.nome }}?</h1>
+      <form method="post" class="form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--perigo btn--bloco">Confirmar exclusão</button>
+      </form>
+      <p class="form__alternativa"><a href="{% url 'core:detalhe_setup' setup.pk %}">Cancelar</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

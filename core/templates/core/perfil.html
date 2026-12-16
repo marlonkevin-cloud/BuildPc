@@ -22,6 +22,7 @@
         <article class="setup">
           <header class="setup__topo">
             <h3>{{ setup.nome }}</h3>
+            <a href="{% url 'core:detalhe_setup' setup.pk %}" class="btn btn--secundario">Ver detalhes</a>
           </header>
           <ul class="setup__pecas">
             {% for peca in setup.pecas.all %}
@@ -30,16 +31,7 @@
           </ul>
         </article>
       {% empty %}
-        <article class="setup">
-          <header class="setup__topo"><h3>Setup Gamer (exemplo)</h3><span class="preco">R$ 7.890,00</span></header>
-          <ul class="setup__pecas">
-            <li><span>CPU</span> Ryzen 5 7600 — AMD</li>
-            <li><span>GPU</span> RTX 4060 — NVIDIA</li>
-            <li><span>RAM</span> Fury Beast 32GB DDR5 — Kingston</li>
-            <li><span>SSD</span> 990 Pro 1TB — Samsung</li>
-          </ul>
-        </article>
-        <p class="muted">Você ainda não salvou nenhum setup. O exemplo acima mostra como ele aparecerá.</p>
+        <p class="muted">Você ainda não salvou nenhum setup.</p>
       {% endfor %}
     </div>
   </div>

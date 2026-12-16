@@ -16,7 +16,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import (
-    CadastroUsuarioForm, CategoriaForm, LoginEmailForm, MarcaForm, PecaForm, PerfilForm,
+    CadastroUsuarioForm, CategoriaForm, LoginEmailForm, MarcaForm,
+    NomeSetupForm, PecaForm, PerfilForm, SetupForm,
 )
 from .models import Categoria, Marca, Peca, Perfil
 
@@ -46,9 +47,8 @@ def filtrar_pecas(request, pecas):
 
 
 def montagem(request):
-    if request.method == 'POST':
-        messages.info(request, 'O salvamento de setups está em desenvolvimento.')
-        return redirect('core:perfil')
+    if request.method == 'POST' and not request.user.is_authenticated:
+        return redirect(reverse('core:login', query={'next': request.get_full_path()}))
 
     pecas_ativas = Peca.objects.filter(ativo=True).select_related('marca').order_by('nome')
     pecas_exibidas, filtros = filtrar_pecas(request, pecas_ativas)
@@ -80,12 +80,29 @@ def montagem(request):
     if selecao_atual != selecao:
         request.session['montagem_pecas'] = selecao_atual
 
+    form = NomeSetupForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST':
+        if selecao_atual != selecao:
+            form.add_error(None, 'Algumas peças mudaram no catálogo. Confira a montagem antes de salvar.')
+        elif not pecas_selecionadas:
+            form.add_error(None, 'Adicione pelo menos uma peça antes de salvar o setup.')
+        if form.is_valid():
+            with transaction.atomic():
+                setup = form.save(commit=False)
+                setup.usuario = request.user
+                setup.save()
+                setup.pecas.set(pecas_selecionadas)
+            request.session.pop('montagem_pecas', None)
+            messages.success(request, 'Setup salvo no seu perfil.')
+            return redirect('core:detalhe_setup', pk=setup.pk)
+
     total = sum((peca.preco for peca in pecas_selecionadas), Decimal('0.00'))
     return render(request, 'core/montagem.html', {
         'categorias': categorias,
         'categoria_aberta': categoria_aberta,
         'pecas_selecionadas': pecas_selecionadas,
         'total': total,
+        'form': form,
         **filtros,
     })
 
@@ -180,6 +197,38 @@ def perfil(request):
         Prefetch('pecas', queryset=pecas)
     )
     return render(request, 'core/perfil.html', {'setups': setups})
+
+
+@login_required
+def detalhe_setup(request, pk):
+    setup = get_object_or_404(request.user.setups, pk=pk)
+    pecas = list(setup.pecas.select_related('categoria', 'marca').order_by('categoria__nome', 'nome'))
+    total = sum((peca.preco for peca in pecas), Decimal('0.00'))
+    return render(request, 'core/setup_detalhe.html', {'setup': setup, 'pecas': pecas, 'total': total})
+
+
+@login_required
+def editar_setup(request, pk):
+    setup = get_object_or_404(request.user.setups, pk=pk)
+    form = SetupForm(request.POST if request.method == 'POST' else None, instance=setup)
+    if form.is_valid():
+        with transaction.atomic():
+            form.save()
+        messages.success(request, 'Setup atualizado.')
+        return redirect('core:detalhe_setup', pk=setup.pk)
+
+    return render(request, 'core/setup_editar.html', {'setup': setup, 'form': form})
+
+
+@login_required
+def excluir_setup(request, pk):
+    setup = get_object_or_404(request.user.setups, pk=pk)
+    if request.method == 'POST':
+        setup.delete()
+        messages.success(request, 'Setup excluído.')
+        return redirect('core:perfil')
+
+    return render(request, 'core/setup_excluir.html', {'setup': setup})
 
 
 @login_required
