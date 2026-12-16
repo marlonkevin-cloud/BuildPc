@@ -12,7 +12,11 @@
         {% csrf_token %}
         <button type="submit" class="btn btn--perigo btn--bloco">Confirmar exclusão</button>
       </form>
-      <p class="form__alternativa"><a href="{% url 'core:catalogo_detalhe' secao item.pk %}">Cancelar</a></p>
+      {% if pode_ver %}
+        <p class="form__alternativa"><a href="{% url 'core:catalogo_detalhe' secao item.pk %}">Cancelar</a></p>
+      {% else %}
+        <p class="form__alternativa"><a href="{% url 'core:perfil' %}">Cancelar</a></p>
+      {% endif %}
     </div>
   </div>
 </section>

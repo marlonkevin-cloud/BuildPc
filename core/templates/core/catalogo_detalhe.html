@@ -16,8 +16,12 @@
       {% endif %}
       <p class="form__alternativa"><a href="{% url 'core:catalogo_lista' secao %}">Voltar à lista</a></p>
       <div class="catalogo__acoes form__alternativa">
-        <a href="{% url 'core:catalogo_editar' secao item.pk %}" class="btn btn--secundario">Editar</a>
-        <a href="{% url 'core:catalogo_excluir' secao item.pk %}" class="btn btn--perigo">Excluir</a>
+        {% if pode_editar %}
+          <a href="{% url 'core:catalogo_editar' secao item.pk %}" class="btn btn--secundario">Editar</a>
+        {% endif %}
+        {% if pode_excluir %}
+          <a href="{% url 'core:catalogo_excluir' secao item.pk %}" class="btn btn--perigo">Excluir</a>
+        {% endif %}
       </div>
     </div>
   </div>

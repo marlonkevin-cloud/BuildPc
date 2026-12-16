@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import PasswordChangeForm
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
@@ -153,6 +153,8 @@ def cadastro(request):
             with transaction.atomic():
                 usuario = form.save()
                 Perfil.objects.create(usuario=usuario, telefone=form.cleaned_data['telefone'])
+                grupo, _ = Group.objects.get_or_create(name='Usuários')
+                usuario.groups.add(grupo)
         except IntegrityError:
             if not User.objects.filter(email__iexact=form.cleaned_data['email']).exists():
                 raise
@@ -273,7 +275,7 @@ SECOES = {
 
 
 def usuario_da_equipe(usuario):
-    if usuario.is_superuser:
+    if usuario.is_staff:
         return True
     raise PermissionDenied
 
@@ -284,16 +286,45 @@ def obter_secao(secao):
     return SECOES[secao]
 
 
+def tem_permissao(usuario, grupo, acao):
+    modelo = grupo['modelo']._meta.model_name
+    return usuario.has_perm(f'core.{acao}_{modelo}')
+
+
+def exigir_permissao(usuario, grupo, acao):
+    if not tem_permissao(usuario, grupo, acao):
+        raise PermissionDenied
+
+
+def voltar_ao_catalogo(usuario, secao, grupo, pk=None):
+    if not tem_permissao(usuario, grupo, 'view'):
+        return redirect('core:perfil')
+    if pk is None:
+        return redirect('core:catalogo_lista', secao=secao)
+    return redirect('core:catalogo_detalhe', secao=secao, pk=pk)
+
+
 @login_required
 @user_passes_test(usuario_da_equipe)
-def listar_catalogo(request, secao='pecas'):
+def listar_catalogo(request, secao=None):
+    visiveis = {
+        chave: grupo for chave, grupo in SECOES.items()
+        if tem_permissao(request.user, grupo, 'view')
+    }
+    if not visiveis:
+        raise PermissionDenied
+    if secao is None:
+        secao = next(iter(visiveis))
     grupo = obter_secao(secao)
+    exigir_permissao(request.user, grupo, 'view')
     itens = grupo['modelo'].objects.order_by('nome', 'pk')
     filtros = {}
     if secao == 'pecas':
         itens, filtros = filtrar_pecas(request, itens.select_related('categoria', 'marca'))
     return render(request, 'core/catalogo_lista.html', {
-        'secao': secao, 'grupo': grupo, 'secoes': SECOES, 'itens': itens, **filtros,
+        'secao': secao, 'grupo': grupo, 'secoes': visiveis, 'itens': itens, **filtros,
+        'pode_adicionar': tem_permissao(request.user, grupo, 'add'),
+        'pode_editar': tem_permissao(request.user, grupo, 'change'),
     })
 
 
@@ -301,9 +332,12 @@ def listar_catalogo(request, secao='pecas'):
 @user_passes_test(usuario_da_equipe)
 def detalhe_catalogo(request, secao, pk):
     grupo = obter_secao(secao)
+    exigir_permissao(request.user, grupo, 'view')
     item = get_object_or_404(grupo['modelo'], pk=pk)
     return render(request, 'core/catalogo_detalhe.html', {
         'secao': secao, 'item': item,
+        'pode_editar': tem_permissao(request.user, grupo, 'change'),
+        'pode_excluir': tem_permissao(request.user, grupo, 'delete'),
     })
 
 
@@ -311,15 +345,17 @@ def detalhe_catalogo(request, secao, pk):
 @user_passes_test(usuario_da_equipe)
 def formulario_catalogo(request, secao, pk=None):
     grupo = obter_secao(secao)
+    exigir_permissao(request.user, grupo, 'add' if pk is None else 'change')
     item = get_object_or_404(grupo['modelo'], pk=pk) if pk is not None else None
     form = grupo['form'](request.POST if request.method == 'POST' else None, instance=item)
     if form.is_valid():
         item = form.save()
         messages.success(request, 'Alterações salvas no catálogo.')
-        return redirect('core:catalogo_detalhe', secao=secao, pk=item.pk)
+        return voltar_ao_catalogo(request.user, secao, grupo, pk=item.pk)
 
     return render(request, 'core/catalogo_form.html', {
         'secao': secao, 'grupo': grupo, 'form': form, 'item': item,
+        'pode_ver': tem_permissao(request.user, grupo, 'view'),
     })
 
 
@@ -327,17 +363,19 @@ def formulario_catalogo(request, secao, pk=None):
 @user_passes_test(usuario_da_equipe)
 def excluir_catalogo(request, secao, pk):
     grupo = obter_secao(secao)
+    exigir_permissao(request.user, grupo, 'delete')
     item = get_object_or_404(grupo['modelo'], pk=pk)
     if request.method == 'POST':
         try:
             item.delete()
         except ProtectedError:
             messages.error(request, 'Este item ainda está vinculado a peças. Altere a categoria ou marca dessas peças antes de excluir.')
-            return redirect('core:catalogo_detalhe', secao=secao, pk=pk)
+            return voltar_ao_catalogo(request.user, secao, grupo, pk=pk)
         messages.success(request, 'Item excluído do catálogo.')
-        return redirect('core:catalogo_lista', secao=secao)
+        return voltar_ao_catalogo(request.user, secao, grupo)
 
     vinculado_a_setups = secao == 'pecas' and item.setups.exists()
     return render(request, 'core/catalogo_excluir.html', {
         'secao': secao, 'item': item, 'vinculado_a_setups': vinculado_a_setups,
+        'pode_ver': tem_permissao(request.user, grupo, 'view'),
     })

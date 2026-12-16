@@ -5,7 +5,9 @@
   <div class="container">
     <div class="catalogo__cabecalho">
       <h1>Gerenciar catálogo</h1>
-      <a href="{% url 'core:catalogo_criar' secao %}" class="btn btn--primario">Adicionar {{ grupo.singular }}</a>
+      {% if pode_adicionar %}
+        <a href="{% url 'core:catalogo_criar' secao %}" class="btn btn--primario">Adicionar {{ grupo.singular }}</a>
+      {% endif %}
     </div>
     <nav class="catalogo__abas" aria-label="Seções do catálogo">
       {% for chave, alternativa in secoes.items %}
@@ -24,7 +26,9 @@
           </div>
           <div class="catalogo__acoes">
             <a href="{% url 'core:catalogo_detalhe' secao item.pk %}" class="btn btn--secundario">Detalhes</a>
-            <a href="{% url 'core:catalogo_editar' secao item.pk %}" class="btn btn--secundario">Editar</a>
+            {% if pode_editar %}
+              <a href="{% url 'core:catalogo_editar' secao item.pk %}" class="btn btn--secundario">Editar</a>
+            {% endif %}
           </div>
         </article>
       {% empty %}
