@@ -130,22 +130,46 @@ class MarcaForm(forms.ModelForm):
         fields = ['nome']
 
 
-class SetupForm(forms.ModelForm):
-
+class NomeSetupForm(forms.ModelForm):
     class Meta:
         model = Setup
+        fields = ['nome']
+        labels = {'nome': 'Nome do setup'}
+        widgets = {'nome': forms.TextInput(attrs={'placeholder': 'Dê um nome ao seu setup'})}
+
+
+class PecasSetupField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, peca):
+        situacao = '' if peca.ativo else ' (inativa)'
+        return f'{peca.categoria} — {peca.nome} · {peca.marca}{situacao}'
+
+
+class SetupForm(NomeSetupForm):
+    pecas = PecasSetupField(
+        queryset=Peca.objects.none(),
+        label='Peças do setup',
+        required=False,
+        widget=forms.CheckboxSelectMultiple()
+    )
+
+    class Meta(NomeSetupForm.Meta):
         fields = ['nome', 'pecas']
 
-        labels = {
-            'nome': 'Nome do plano de montagem',
-            'pecas': 'Peças selecionadas',
-        }
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        pecas = Peca.objects.filter(ativo=True)
+        if self.instance.pk:
+            pecas_salvas = self.instance.pecas.values('pk')
+            pecas = pecas | Peca.objects.filter(pk__in=pecas_salvas)
+        self.fields['pecas'].queryset = pecas.select_related(
+            'categoria', 'marca'
+        ).order_by('categoria__nome', 'nome')
 
-        widgets = {
-            'nome': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Ex: PC Gamer'
-            }),
-
-            'pecas': forms.CheckboxSelectMultiple(),
-        }
+    def clean_pecas(self):
+        pecas = self.cleaned_data['pecas']
+        categorias = set()
+        for peca in pecas:
+            if peca.categoria_id in categorias:
+                raise forms.ValidationError('Selecione apenas uma peça de cada categoria.')
+            categorias.add(peca.categoria_id)
+        return pecas

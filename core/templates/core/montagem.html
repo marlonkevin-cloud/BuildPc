@@ -68,11 +68,20 @@
       </ul>
     </section>
 
-    <form method="post" action="{% url 'core:montagem' %}" class="montagem__rodape">
-      {% csrf_token %}
-      <input type="text" name="nome_setup" placeholder="Dê um nome ao seu setup" required>
-      <button type="submit" class="btn btn--primario">Salvar setup</button>
-    </form>
+    {% if user.is_authenticated %}
+      <form method="post" class="form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.nome.label_tag }}
+        {{ form.nome.errors }}
+        <div class="montagem__rodape">
+          {{ form.nome }}
+          <button type="submit" class="btn btn--primario">Salvar setup</button>
+        </div>
+      </form>
+    {% elif pecas_selecionadas %}
+      <p class="form__alternativa"><a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode:"" }}">Entre para salvar o setup</a></p>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

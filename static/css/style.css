@@ -83,6 +83,8 @@ input[type=text], input[type=email], input[type=tel], input[type=password],
 }
 input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--roxo); border-color: transparent; }
 .form textarea { resize: vertical; }
+.form fieldset { border: 0; min-width: 0; margin-top: .8rem; }
+.form fieldset label { display: flex; align-items: baseline; gap: .5rem; }
 .form input[type=checkbox] { align-self: flex-start; width: 1rem; height: 1rem; accent-color: var(--roxo); }
 .form .helptext { color: var(--muted); margin-top: .35rem; font-size: .85rem; }
 .form .helptext ul, .form .errorlist { padding-left: 1.2rem; }
@@ -112,7 +114,7 @@ input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(-
 .perfil__info dl { text-align: left; }
 .perfil__info dt { color: var(--muted); font-size: .8rem; margin-top: .7rem; }
 .setup { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 1.5rem; margin-bottom: 1rem; }
-.setup__topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; }
+.setup__topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
 .setup__pecas { list-style: none; display: grid; gap: .5rem; }
 .setup__pecas li { padding: .6rem .8rem; background: var(--bg); border-radius: 8px; }
 .setup__pecas span { display: inline-block; min-width: 50px; color: var(--roxo); filter: brightness(1.6); font-weight: 700; font-size: .8rem; }
@@ -145,7 +147,7 @@ input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(-
 .montagem__selecionadas li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--borda); }
 .montagem__selecionadas li div { overflow-wrap: anywhere; }
 
-.montagem__rodape { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+.form .montagem__rodape { display: flex; flex-direction: row; gap: 1rem; flex-wrap: wrap; }
 .montagem__rodape input { flex: 1; min-width: 220px; }
 
 .footer { border-top: 1px solid var(--borda); padding: 2rem 0; text-align: center; color: var(--muted); font-size: .9rem; }

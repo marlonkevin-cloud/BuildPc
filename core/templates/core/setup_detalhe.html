@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ setup.nome }}{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container">
+    <article class="montagem__resumo">
+      <div class="montagem__total">
+        <h1>{{ setup.nome }}</h1>
+        <p>Total aos preços atuais: <strong class="preco">R$ {{ total|floatformat:'2g' }}</strong></p>
+      </div>
+      <p class="muted">Salvo em {{ setup.data_criacao|date:'d/m/Y' }}</p>
+      <ul class="montagem__selecionadas">
+        {% for peca in pecas %}
+          <li>
+            <div><span class="muted">{{ peca.categoria }}</span><br>{{ peca.nome }} — {{ peca.marca }}{% if not peca.ativo %} (inativa){% endif %}</div>
+            <span class="preco">R$ {{ peca.preco|floatformat:'2g' }}</span>
+          </li>
+        {% empty %}
+          <li class="muted">Este setup está sem peças.</li>
+        {% endfor %}
+      </ul>
+      <div class="catalogo__acoes form__alternativa">
+        <a href="{% url 'core:editar_setup' setup.pk %}" class="btn btn--secundario">Editar setup</a>
+        <a href="{% url 'core:excluir_setup' setup.pk %}" class="btn btn--perigo">Excluir setup</a>
+      </div>
+    </article>
+    <p class="form__alternativa"><a href="{% url 'core:perfil' %}">Voltar aos meus setups</a></p>
+  </div>
+</section>
+{% endblock %}
