@@ -1,15 +1,15 @@
 <header class="header">
     <div class="header-container">
 
-        <a href="/" class="logo">
+        <a href="{% url 'core:index' %}" class="logo">
             BuildPc
         </a>
 
         <nav class="menu">
-            <a href="/">Início</a>
-            <a href="/montar/">Montar PC</a>
-            <a href="/login/">Entrar</a>
-            <a href="/cadastro/" class="botao-cadastro">
+            <a href="{% url 'core:index' %}">Início</a>
+            <a href="{% url 'core:montagem' %}">Montar PC</a>
+            <a href="{% url 'core:login' %}">Entrar</a>
+            <a href="{% url 'core:login' %}" class="botao-cadastro">
                 Cadastrar
             </a>
         </nav>

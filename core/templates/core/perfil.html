@@ -8,7 +8,7 @@
       <h1>{{ user.get_full_name|default:"Usuário" }}</h1>
       <dl>
         <dt>E-mail</dt><dd>{{ user.email|default:"-" }}</dd>
-        <dt>Telefone</dt><dd>{{ user.telefone|default:"-" }}</dd>
+        <dt>Telefone</dt><dd>{{ user.perfil.telefone|default:"-" }}</dd>
         <dt>Membro desde</dt><dd>{{ user.date_joined|date:"d/m/Y" }}</dd>
       </dl>
       <a href="{% url 'core:montagem' %}" class="btn btn--primario btn--bloco">Novo setup</a>
@@ -20,11 +20,10 @@
         <article class="setup">
           <header class="setup__topo">
             <h3>{{ setup.nome }}</h3>
-            <span class="preco">R$ {{ setup.total }}</span>
           </header>
           <ul class="setup__pecas">
             {% for peca in setup.pecas.all %}
-              <li><span>{{ peca.tipo }}</span> {{ peca.nome }} — {{ peca.marca }}</li>
+              <li><span>{{ peca.categoria }}</span> {{ peca.nome }} — {{ peca.marca }}</li>
             {% endfor %}
           </ul>
         </article>

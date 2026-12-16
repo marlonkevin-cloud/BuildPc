@@ -2,19 +2,19 @@
     <div class="container">
         <ul class="nav-list">
             <li>
-                <a href="/">Início</a>
+                <a href="{% url 'core:index' %}">Início</a>
             </li>
 
             <li>
-                <a href="/montar/">Montar PC</a>
+                <a href="{% url 'core:montagem' %}">Montar PC</a>
             </li>
 
             <li>
-                <a href="/login/">Entrar</a>
+                <a href="{% url 'core:login' %}">Entrar</a>
             </li>
 
             <li>
-                <a href="/cadastro/">Cadastrar</a>
+                <a href="{% url 'core:login' %}">Cadastrar</a>
             </li>
         </ul>
     </div>
