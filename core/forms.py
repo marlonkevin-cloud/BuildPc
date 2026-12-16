@@ -92,14 +92,17 @@ class LoginEmailForm(forms.Form):
 
 
 class PerfilForm(forms.ModelForm):
+    nome_completo = forms.CharField(
+        label='Nome completo',
+        max_length=150,
+        widget=forms.TextInput(attrs={'autocomplete': 'name'})
+    )
 
     class Meta:
         model = Perfil
-        fields = ['telefone']
-
-        labels = {
-            'telefone': 'Telefone',
-        }
+        fields = ['nome_completo', 'telefone']
+        labels = {'telefone': 'Telefone (opcional)'}
+        widgets = {'telefone': forms.TextInput(attrs={'type': 'tel', 'autocomplete': 'tel'})}
 
 
 class SetupForm(forms.ModelForm):
