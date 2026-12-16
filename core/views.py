@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -10,6 +12,8 @@ from django.db.models import Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from .forms import (
     CadastroUsuarioForm, CategoriaForm, LoginEmailForm, MarcaForm, PecaForm, PerfilForm,
@@ -61,9 +65,65 @@ def montagem(request):
         if filtros['busca']:
             inicial = next((c for c in categorias if c.pecas_ativas), inicial)
         categoria_aberta = inicial.pk
+
+    selecao = request.session.get('montagem_pecas', {})
+    itens_da_sessao = pecas_ativas.filter(pk__in=selecao.values()).select_related('categoria')
+    pecas_selecionadas = [
+        peca for peca in itens_da_sessao.order_by('categoria_id')
+        if selecao.get(str(peca.categoria_id)) == peca.pk
+    ]
+    selecionadas_por_categoria = {peca.categoria_id: peca for peca in pecas_selecionadas}
+    for categoria in categorias:
+        categoria.peca_selecionada = selecionadas_por_categoria.get(categoria.pk)
+
+    selecao_atual = {str(peca.categoria_id): peca.pk for peca in pecas_selecionadas}
+    if selecao_atual != selecao:
+        request.session['montagem_pecas'] = selecao_atual
+
+    total = sum((peca.preco for peca in pecas_selecionadas), Decimal('0.00'))
     return render(request, 'core/montagem.html', {
-        'categorias': categorias, 'categoria_aberta': categoria_aberta, **filtros,
+        'categorias': categorias,
+        'categoria_aberta': categoria_aberta,
+        'pecas_selecionadas': pecas_selecionadas,
+        'total': total,
+        **filtros,
     })
+
+
+def voltar_para_montagem(request, aba=None, fragmento=None):
+    filtros = {}
+    for campo in ('busca', 'categoria'):
+        valor = request.POST.get(campo)
+        if valor:
+            filtros[campo] = valor
+    if aba is not None:
+        filtros['aba'] = aba
+    return redirect(reverse('core:montagem', query=filtros, fragment=fragmento))
+
+
+@require_POST
+def selecionar_peca(request, pk):
+    peca = Peca.objects.filter(pk=pk, ativo=True).first()
+    if peca is None:
+        messages.error(request, 'Esta peça não está disponível para montagem.')
+        return voltar_para_montagem(request)
+
+    selecao = request.session.get('montagem_pecas', {})
+    selecao[str(peca.categoria_id)] = peca.pk
+    request.session['montagem_pecas'] = selecao
+    return voltar_para_montagem(request, aba=peca.categoria_id)
+
+
+@require_POST
+def remover_peca(request, pk):
+    selecao = request.session.get('montagem_pecas', {})
+    for categoria, peca_id in selecao.items():
+        if peca_id == pk:
+            request.session['montagem_pecas'] = {
+                chave: valor for chave, valor in selecao.items() if chave != categoria
+            }
+            return voltar_para_montagem(request, aba=categoria, fragmento='resumo')
+    return voltar_para_montagem(request)
 
 
 def cadastro(request):
