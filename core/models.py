@@ -9,9 +9,20 @@ class Categoria(models.Model):
         return self.nome
 
 
+class Marca(models.Model):
+    nome = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.nome
+
+
 class Peca(models.Model):
     nome = models.CharField(max_length=150)
-    marca = models.CharField(max_length=100)
+    marca = models.ForeignKey(
+        Marca,
+        on_delete=models.PROTECT,
+        related_name='pecas'
+    )
     preco = models.DecimalField(max_digits=10, decimal_places=2)
 
     categoria = models.ForeignKey(
@@ -21,6 +32,7 @@ class Peca(models.Model):
     )
 
     descricao = models.TextField(blank=True)
+    ativo = models.BooleanField(default=True)
 
     def __str__(self):
         return f'{self.nome} - {self.marca}'

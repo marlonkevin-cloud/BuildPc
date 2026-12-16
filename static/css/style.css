@@ -32,8 +32,6 @@ a { color: inherit; text-decoration: none; }
 .container { width: min(1100px, 92%); margin: 0 auto; }
 .muted { color: var(--muted); }
 .centro { text-align: center; margin-bottom: 2rem; }
-
-/* Cabeçalho */
 .header { position: sticky; top: 0; z-index: 10; background: rgba(11,15,31,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borda); }
 .header__inner { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; gap: 1rem; flex-wrap: wrap; }
 .logo { font-size: 1.5rem; font-weight: 700; }
@@ -43,23 +41,17 @@ a { color: inherit; text-decoration: none; }
 .nav a:hover { color: var(--texto); background: var(--card); }
 .nav__destaque { background: var(--gradiente); color: #fff !important; }
 .nav__perfil { border: 1px solid var(--borda); }
-
-/* Botões */
 .btn { display: inline-block; padding: .85rem 1.6rem; border-radius: 999px; font-weight: 700; border: none; cursor: pointer; font-size: 1rem; transition: transform .2s, box-shadow .2s; font-family: inherit; }
 .btn:hover { transform: translateY(-2px); }
 .btn--primario { background: var(--gradiente); color: #fff; box-shadow: var(--sombra); }
 .btn--secundario { border: 1px solid var(--borda); color: var(--texto); background: var(--card); }
 .btn--bloco { width: 100%; margin-top: 1rem; text-align: center; }
-
-/* Hero */
 .hero { padding: 6rem 0 5rem; text-align: center; }
 .eyebrow { color: var(--roxo); text-transform: uppercase; letter-spacing: .2em; font-size: .8rem; font-weight: 700; margin-bottom: 1rem; filter: brightness(1.6); }
 .hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); max-width: 800px; margin: 0 auto 1.2rem; }
 .gradiente { background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero__texto { color: var(--muted); max-width: 620px; margin: 0 auto 2rem; font-size: 1.1rem; }
 .hero__acoes { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-
-/* Seções */
 .secao { padding: 4rem 0; }
 .secao--alt { background: rgba(17,22,51,.6); border-block: 1px solid var(--borda); }
 .secao__titulo { text-align: center; font-size: 2rem; margin-bottom: 2.5rem; }
@@ -77,8 +69,6 @@ a { color: inherit; text-decoration: none; }
 .cta h2 { font-size: 2rem; margin-bottom: .5rem; }
 .cta p { margin-bottom: 1.5rem; opacity: .9; }
 .cta .btn--primario { background: var(--bg); }
-
-/* Formulário */
 .form-wrap { display: grid; place-items: center; }
 .form-card { width: min(460px, 100%); background: var(--card); border: 1px solid var(--borda); border-radius: 20px; padding: 2.5rem; box-shadow: var(--sombra); }
 .form-card h1 { font-size: 1.8rem; margin-bottom: .3rem; }
@@ -89,8 +79,6 @@ input[type=text], input[type=email], input[type=tel], input[type=password] {
   background: var(--bg); color: var(--texto); font-size: 1rem; font-family: inherit;
 }
 input:focus { outline: 2px solid var(--roxo); border-color: transparent; }
-
-/* Perfil */
 .perfil { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start; }
 .perfil__info { background: var(--card); border: 1px solid var(--borda); border-radius: 20px; padding: 2rem; text-align: center; position: sticky; top: 90px; }
 .avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--gradiente); display: grid; place-items: center; font-size: 2.2rem; font-weight: 700; margin: 0 auto 1rem; text-transform: uppercase; }
@@ -102,8 +90,6 @@ input:focus { outline: 2px solid var(--roxo); border-color: transparent; }
 .setup__pecas { list-style: none; display: grid; gap: .5rem; }
 .setup__pecas li { padding: .6rem .8rem; background: var(--bg); border-radius: 8px; }
 .setup__pecas span { display: inline-block; min-width: 50px; color: var(--roxo); filter: brightness(1.6); font-weight: 700; font-size: .8rem; }
-
-/* Montagem — abas só com CSS */
 .aba-radio { display: none; }
 .abas { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; }
 .abas label { padding: .7rem 1.2rem; border-radius: 999px; background: var(--card); border: 1px solid var(--borda); cursor: pointer; transition: .2s; }

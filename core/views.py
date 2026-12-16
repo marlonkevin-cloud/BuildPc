@@ -6,7 +6,6 @@ def home(request):
 
 def montagem(request):
     if request.method == 'POST' or (request.method == 'GET' and 'nome_setup' in request.GET):
-        # Adiciona a mensagem de sucesso ao clicar em Salvar Setup
         messages.success(request, 'Setup salvo com sucesso!')
         return redirect('core:perfil')
 
@@ -14,7 +13,6 @@ def montagem(request):
 
 def login_view(request):
     if request.method == 'POST' or (request.method == 'GET' and 'email' in request.GET):
-        # Adiciona a mensagem de sucesso ao criar conta / logar
         messages.success(request, 'Conta acessada / criada com sucesso!')
         return redirect('core:perfil')
 
