@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar exclusão{% endblock %}
+{% block content %}
+<section class="secao">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <h1>Excluir {{ item.nome }}?</h1>
+      {% if vinculado_a_setups %}
+        <p class="form__alternativa">A exclusão remove esta peça dos setups salvos que a utilizam. Desative a peça para preservar esses vínculos.</p>
+      {% endif %}
+      <form method="post" class="form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--perigo btn--bloco">Confirmar exclusão</button>
+      </form>
+      <p class="form__alternativa"><a href="{% url 'core:catalogo_detalhe' secao item.pk %}">Cancelar</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

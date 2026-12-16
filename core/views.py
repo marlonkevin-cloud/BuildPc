@@ -1,15 +1,20 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView, LogoutView
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
-from django.shortcuts import redirect, render
+from django.db.models.deletion import ProtectedError
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import CadastroUsuarioForm, LoginEmailForm, PerfilForm
-from .models import Categoria, Peca, Perfil
+from .forms import (
+    CadastroUsuarioForm, CategoriaForm, LoginEmailForm, MarcaForm, PecaForm, PerfilForm,
+)
+from .models import Categoria, Marca, Peca, Perfil
 
 
 def home(request):
@@ -149,3 +154,81 @@ def alterar_senha(request):
         return redirect('core:perfil')
 
     return render(request, 'core/alterar_senha.html', {'form': form})
+
+
+SECOES = {
+    'pecas': {'titulo': 'Peças', 'singular': 'peça', 'modelo': Peca, 'form': PecaForm},
+    'categorias': {'titulo': 'Categorias', 'singular': 'categoria', 'modelo': Categoria, 'form': CategoriaForm},
+    'marcas': {'titulo': 'Marcas', 'singular': 'marca', 'modelo': Marca, 'form': MarcaForm},
+}
+
+
+def usuario_da_equipe(usuario):
+    if usuario.is_superuser:
+        return True
+    raise PermissionDenied
+
+
+def obter_secao(secao):
+    if secao not in SECOES:
+        raise Http404
+    return SECOES[secao]
+
+
+@login_required
+@user_passes_test(usuario_da_equipe)
+def listar_catalogo(request, secao='pecas'):
+    grupo = obter_secao(secao)
+    itens = grupo['modelo'].objects.order_by('nome', 'pk')
+    filtros = {}
+    if secao == 'pecas':
+        itens, filtros = filtrar_pecas(request, itens.select_related('categoria', 'marca'))
+    return render(request, 'core/catalogo_lista.html', {
+        'secao': secao, 'grupo': grupo, 'secoes': SECOES, 'itens': itens, **filtros,
+    })
+
+
+@login_required
+@user_passes_test(usuario_da_equipe)
+def detalhe_catalogo(request, secao, pk):
+    grupo = obter_secao(secao)
+    item = get_object_or_404(grupo['modelo'], pk=pk)
+    return render(request, 'core/catalogo_detalhe.html', {
+        'secao': secao, 'item': item,
+    })
+
+
+@login_required
+@user_passes_test(usuario_da_equipe)
+def formulario_catalogo(request, secao, pk=None):
+    grupo = obter_secao(secao)
+    item = get_object_or_404(grupo['modelo'], pk=pk) if pk is not None else None
+    form = grupo['form'](request.POST if request.method == 'POST' else None, instance=item)
+    if form.is_valid():
+        item = form.save()
+        messages.success(request, 'Alterações salvas no catálogo.')
+        return redirect('core:catalogo_detalhe', secao=secao, pk=item.pk)
+
+    return render(request, 'core/catalogo_form.html', {
+        'secao': secao, 'grupo': grupo, 'form': form, 'item': item,
+    })
+
+
+@login_required
+@user_passes_test(usuario_da_equipe)
+def excluir_catalogo(request, secao, pk):
+    grupo = obter_secao(secao)
+    item = get_object_or_404(grupo['modelo'], pk=pk)
+    if request.method == 'POST':
+        try:
+            item.delete()
+        except ProtectedError:
+            messages.error(request, 'Este item ainda está vinculado a peças. Altere a categoria ou marca dessas peças antes de excluir.')
+            return redirect('core:catalogo_detalhe', secao=secao, pk=pk)
+        messages.success(request, 'Item excluído do catálogo.')
+        return redirect('core:catalogo_lista', secao=secao)
+
+    vinculado_a_setups = secao == 'pecas' and item.setups.exists()
+    return render(request, 'core/catalogo_excluir.html', {
+        'secao': secao, 'item': item, 'vinculado_a_setups': vinculado_a_setups,
+    })

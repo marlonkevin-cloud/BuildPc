@@ -5,7 +5,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Perfil, Setup
+from .models import Categoria, Marca, Peca, Perfil, Setup
 
 
 class CadastroUsuarioForm(UserCreationForm):
@@ -103,6 +103,31 @@ class PerfilForm(forms.ModelForm):
         fields = ['nome_completo', 'telefone']
         labels = {'telefone': 'Telefone (opcional)'}
         widgets = {'telefone': forms.TextInput(attrs={'type': 'tel', 'autocomplete': 'tel'})}
+
+
+class PecaForm(forms.ModelForm):
+    class Meta:
+        model = Peca
+        fields = ['nome', 'categoria', 'marca', 'preco', 'descricao', 'ativo']
+        labels = {'preco': 'Preço (R$)', 'descricao': 'Descrição'}
+        localized_fields = ['preco']
+        help_texts = {'preco': 'Ex.: 249,90'}
+        widgets = {
+            'preco': forms.TextInput(attrs={'inputmode': 'decimal'}),
+            'descricao': forms.Textarea(attrs={'rows': 4}),
+        }
+
+
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ['nome']
+
+
+class MarcaForm(forms.ModelForm):
+    class Meta:
+        model = Marca
+        fields = ['nome']
 
 
 class SetupForm(forms.ModelForm):
